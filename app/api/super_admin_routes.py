@@ -1,10 +1,14 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from typing import Annotated
+from pymongo.asynchronous.database import AsyncDatabase
+
 from app.schemas.new_user_schemas import NewUserRequest
+from app.services.super_admin_service import SuperAdminServices
+from app.database.connections import get_db
 
 super_admin_router = APIRouter()
 
 @super_admin_router.post("/create-manager/{super_admin_email}/{super_admin_password}")
-async def create_manager(new_user : NewUserRequest, super_admin_email : str, super_admin_password : str ):
-    print(new_user)
-    return {"message": "success"}
+async def create_manager(new_user : NewUserRequest, super_admin_email : str, super_admin_password : str, db: Annotated[AsyncDatabase , Depends(get_db)] ):
+    return await SuperAdminServices(db).super_admin_service(super_admin_email,super_admin_password, new_user)
 

@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, Response
 from typing import Annotated
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
-
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.schemas.new_user_schemas import UserRegister

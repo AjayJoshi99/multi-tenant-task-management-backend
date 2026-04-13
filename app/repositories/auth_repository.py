@@ -50,7 +50,7 @@ class AuthRepository:
             }
         )
         
-        access_token = create_access_token({"username":user_data.username, "user_id": str(user["_id"]), "email" : user["email"]})
+        access_token = create_access_token({"username":user_data.username, "user_id": str(user["_id"]), "email" : user["email"], "is_manager" :user["is_manager"]})
         refresh_token = create_refresh_token({"username":user_data.username, "user_id": str(user["_id"]), "email" : user["email"]})
 
         response.set_cookie(

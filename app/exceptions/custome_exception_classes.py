@@ -6,7 +6,7 @@ class BaseAppException(Exception):
 
 class UserAlreadyExists(BaseAppException):
      def __init__(self, message: str):
-        super().__init__(message, status_code=404)
+        super().__init__(message, status_code=409)
 
 
 class UserDoesNotExists(BaseAppException):
@@ -16,4 +16,14 @@ class UserDoesNotExists(BaseAppException):
 
 class IncorrectPassword(BaseAppException):
      def __init__(self, message: str):
-        super().__init__(message, status_code=404)
+        super().__init__(message, status_code=401)
+
+
+class InvalidSuperAdminCredentials(BaseAppException):
+     def __init__(self, message: str):
+        super().__init__(message, status_code=403)
+
+
+class DepartmentAlreadyExists(BaseAppException):
+     def __init__(self, message: str):
+        super().__init__(message, status_code=409)
