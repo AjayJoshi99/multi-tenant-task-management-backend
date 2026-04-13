@@ -1,0 +1,12 @@
+from fastapi.security import OAuth2PasswordBearer
+from typing import Annotated
+from fastapi import Depends
+from jose import jwt 
+
+from app.core.config import settings
+
+oauth_schema = OAuth2PasswordBearer(tokenUrl="/app/api/v1/login")
+
+def get_current_user(token : Annotated[ str, Depends(oauth_schema)]):
+    data = jwt.decode(token, settings.ACCESS_SECRET_KEY, settings.ENCRYPTION_ALGO)
+    return data

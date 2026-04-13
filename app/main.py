@@ -1,7 +1,20 @@
 from fastapi import FastAPI
 
+from app.api.super_admin_routes import super_admin_router
+from app.api.user_register_routes import auth_router
+
+from app.exceptions.custome_exception_classes import BaseAppException
+from app.exceptions.custome_exception_handler import custom_exception_handler
+from app.exceptions.global_exception_handler import global_exception_handler
+
 app = FastAPI()
+
+app.add_exception_handler(BaseAppException, custom_exception_handler)
+app.add_exception_handler(Exception, global_exception_handler)
 
 @app.get("/")
 def default_route():
     return {"mesasge" : "Welcome to Multi-Tenant Task Board"}
+
+app.include_router(super_admin_router, tags=["Super Admin Routes"])
+app.include_router(auth_router, tags=["Auth Routes"], prefix="/app/api/v1")
