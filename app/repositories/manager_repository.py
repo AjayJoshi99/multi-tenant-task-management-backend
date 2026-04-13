@@ -1,4 +1,5 @@
 from datetime import datetime
+from bson import ObjectId
 
 class ManagerRepository:
     def __init__(self, db_session):
@@ -12,9 +13,28 @@ class ManagerRepository:
         })
 
         if department : return True
-        
-        return False
 
+        return False
+    
+    async def check_user_department_existance(self, department_id, user_id):
+        collection = self.db['departments']
+
+        data = dict()
+        department = await collection.find_one({
+            "_id" : ObjectId(department_id)
+        })
+
+        data.update({'department' : department})
+
+        collection = self.db['users']
+
+        user = await collection.find_one({
+            "_id" : ObjectId(user_id)
+        })
+
+        data.update({'user' : user})
+
+        return data
 
     async def add_department_repo(self, department, user_data):
         collection = self.db['departments']
@@ -33,3 +53,61 @@ class ManagerRepository:
         )
 
         return {"message" : "Department is created successfully"}
+
+    async def get_all_departments_repo(self):
+        collection = self.db['departments']
+
+        cursor =  collection.find({})
+        departments = await cursor.to_list()
+
+        l = list()
+
+        for department in departments:
+            l.append({
+                "department_id": str(department["_id"]),
+                "department_name" : department["department_name"],
+                "description" : department["description"],
+                "created_at" : str(department['created_at']),
+                "is_active" : department['is_active'],
+                "created_by" : department['created_by']
+            })
+
+        return l
+    
+    async def get_all_users(self):
+        collection = self.db['users']
+
+        cursor = collection.find({})
+        users = await cursor.to_list()
+        
+        users_data = list()
+
+        for user in users:
+            users_data.append({
+                "user_id" : str(user['_id']),
+                "name" : user['name'],
+                "email" : user['email'],
+                "is_active" : user["is_active"],
+                "verified" : user['verified']
+            })
+        print(users)
+        return users_data
+    
+    async def add_admin_to_department_repo(self, department_id, user_id, curr_user):
+        collection = self.db['user_department']
+
+        data = {
+            "department_id" : ObjectId(department_id),
+            "user_id" : ObjectId(user_id),
+            "role" : "admin",
+            "is_active" : True,
+            "created_at" : datetime.now(),
+            "created_by" : curr_user['user_id'],
+            "updated_at" : datetime.now()
+        }
+
+        await collection.insert_one(
+            data
+        )
+
+        return {"message" : f"Admin({user_id}) added to department({department_id})"}

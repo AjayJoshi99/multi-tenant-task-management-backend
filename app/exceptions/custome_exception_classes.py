@@ -27,3 +27,13 @@ class InvalidSuperAdminCredentials(BaseAppException):
 class DepartmentAlreadyExists(BaseAppException):
      def __init__(self, message: str):
         super().__init__(message, status_code=409)
+
+
+class NotAuthorized(BaseAppException):
+     def __init__(self, message: str):
+        super().__init__(message, status_code=403)
+
+
+class DepartmentDoesNotExists(BaseAppException):
+     def __init__(self, message: str):
+        super().__init__(message, status_code=403)
