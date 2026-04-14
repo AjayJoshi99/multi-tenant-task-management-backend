@@ -29,3 +29,27 @@ class EmployeeServices:
             raise NotAuthorized("User is not part of given department")
 
         return await self.repo.get_task_by_id_repo(department_id, task_id)
+    
+    async def update_task_by_id(self, department_id, task_details, curr_user):
+
+        data1 = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
+        data2 =  await self.repo.check_task_ownership(curr_user['user_id'], task_details.task_id)
+
+        if (not curr_user['is_manager'] and not data1) and (not data1['role'] == 'admin') and not data2:
+            raise NotAuthorized("User is not part of given department")
+        
+        return await self.repo.update_task_by_id_repo(department_id, task_details.task_id, task_details, curr_user['user_id']) 
+
+    async def assign_task_service(self, department_id, task_id, user_id, curr_user):
+
+        data1 =  await self.repo.check_task_ownership(curr_user['user_id'], task_id)
+        data2 = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
+        data3 = await self.repo.check_user_department_repo(department_id, user_id)
+
+        if (not data1) and (not curr_user['is_manager']) and (not data2['role'] == 'admin'):
+            raise NotAuthorized("Currect user is not part of given department")
+        
+        if not data3 :
+            raise NotAuthorized("Given user is not part of given department")
+            
+        return await self.repo.assign_task_to_user_repo(task_id, user_id)
