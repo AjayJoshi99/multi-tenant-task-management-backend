@@ -34,6 +34,15 @@ class ManagerRepository:
 
         data.update({'user' : user})
 
+        collection = self.db['user_department']
+
+        user_department = await collection.find_one({
+            'user_id' : ObjectId(user_id),
+            'department_id' : ObjectId(department_id)
+        })
+
+        data.update({'user_department' : user_department})
+
         return data
 
     async def add_department_repo(self, department, user_data):
@@ -111,3 +120,40 @@ class ManagerRepository:
         )
 
         return {"message" : f"Admin({user_id}) added to department({department_id})"}
+    
+    async def add_user_to_department_repo(self, department_id, user_ids, curr_user):
+        collection = self.db['user_department']
+        false_ids = list()
+        true_ids = list()
+        already_exixts = list()
+
+        for user_id in user_ids.user_ids:
+            user_db = self.db['users']
+
+            user = await user_db.find_one({'_id' : ObjectId(user_id)})
+
+            if not user :
+                false_ids.append(user_id)
+                continue
+
+            user_dept = await collection.find_one({'user_id': ObjectId(user_id), "department_id": ObjectId(department_id)})
+
+            if user_dept :
+                already_exixts.append(user_id)
+                continue
+            
+            data = {
+                "department_id" : ObjectId(department_id),
+                "user_id" : ObjectId(user_id),
+                "role" : "user",
+                "is_active" : True,
+                "created_at" : datetime.now(),
+                "created_by" : curr_user['user_id'],
+                "updated_at" : datetime.now()
+            }
+            
+            users = await collection.insert_one(data)
+
+            true_ids.append(user_id)
+
+        return {f"User added to department are : {true_ids}. Users with wrong ids are : {false_ids}. Users already exists are : {already_exixts}"}

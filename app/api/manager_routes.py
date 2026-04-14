@@ -3,7 +3,7 @@ from typing import Annotated
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.dependencies.dependencies import get_current_user
-from app.schemas.manager_route_schemas import DepartmentSchema
+from app.schemas.manager_route_schemas import DepartmentSchema, ListOfUsers
 from app.database.connections import get_db
 from app.services.manager_services import ManagerServices
 from app.dependencies.manager_permission import PermissionChecker
@@ -30,3 +30,8 @@ async def get_all_users(user_data : Annotated[dict, Depends(get_current_user)], 
 @manager_router.post("/add-admin")
 async def add_admin_to_department(department_id , user_id, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
     return await ManagerServices(db).add_admin_to_department_service(department_id, user_id, curr_user)
+
+
+@manager_router.post("/add-user")
+async def add_user_to_department(department_id, user_ids : ListOfUsers, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
+    return await ManagerServices(db).add_user_to_department_service(department_id, user_ids, curr_user)
