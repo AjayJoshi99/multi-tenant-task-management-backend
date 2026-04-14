@@ -1,0 +1,148 @@
+from bson import ObjectId
+from datetime import datetime
+
+from app.exceptions.custome_exception_classes import TaskDoesNotExists
+
+class EmployeeRepository:
+    def __init__(self, db_session):
+        self.db = db_session
+
+    async def get_all_department_of_user_repo(self, curr_user):
+        collection = self.db['user_department']
+
+        cursor = await collection.aggregate([
+            {
+                "$match" : {"user_id" : ObjectId(curr_user['user_id'])}
+            },
+            {
+                "$lookup" : {
+                    "from": "departments",           
+                    "localField": "department_id",   
+                    "foreignField": "_id",    
+                    "as": "department_details" 
+                }
+            },
+            {
+                "$unwind" : "$department_details"
+            },
+            {
+                "$project" : {
+                    "department_name" : "$department_details.department_name",
+                    "description" : "$department_details.description",
+                    "created_at" : "$department_details.created_at",
+                    "is_active" : "$department_details.is_active"
+                }
+            }
+        ])
+
+        departments = await cursor.to_list(length=None)
+
+        l = list()
+
+        for department in departments:
+            l.append({
+                "department_id" : str(department['_id']),
+                "department_name" : department['department_name'],
+                "description" : department['description'],
+                "created_at" : department['created_at'],
+                "is_active" : department["is_active"]
+            })
+
+        return l
+    
+
+    async def check_user_department_repo(self, department_id, user_id):
+        collection = self.db['user_department']
+
+        data = await collection.find_one({"department_id" : ObjectId(department_id), "user_id" : ObjectId(user_id)})
+
+        return data
+    
+    async def create_new_task_repo(self, task_detail, department_id, curr_user):
+        collection = self.db['tasks']
+
+        true_ids = list()
+        false_ids = list()
+
+        true_ids.append(curr_user["user_id"])
+        user_department = self.db['user_department']
+
+        for user_id in task_detail.assign_ids :
+            user = await user_department.find_one({"user_id" : ObjectId(user_id)})
+            if not user :
+                false_ids.append(user_id)
+                continue
+
+            true_ids.append(user_id)
+            
+        data = {
+            "title" : task_detail.title,
+            "description" : task_detail.description,
+            "department_id" : ObjectId(department_id),
+            "status" : "pending",
+            "assigned_ids" : [ObjectId(i) for i in true_ids],
+            "custome_fields" : task_detail.custom_field,
+            "due_date" : task_detail.due_date,
+            "priority" : task_detail.priority,
+            "created_by" : curr_user["user_id"],
+            "created_at" : datetime.now(),
+            "Updated_at" : datetime.now(),
+            "updated_by" : datetime.now()
+        }
+
+        task = await collection.insert_one(data)
+
+        return {"message" : f"Task is created with task id {task.inserted_id}", "Assigned_ids" : true_ids, "Invalid_ids" : false_ids}
+    
+    async def get_all_assigned_task(self, curr_user):
+        collection = self.db['tasks']
+
+        cursor =  collection.find({"assigned_ids" : ObjectId(curr_user['user_id'])})
+
+        tasks = await cursor.to_list(length=None)
+
+        l = list()
+
+        for task in tasks:
+            l.append({
+                "title" : task['title'],
+                "description" : task['description'],
+                "department_id" : str(task['department_id']),
+                "status"  : task['status'],
+                "custome_fields" : task['custome_fields'],
+                "due_date" : task['due_date'],
+                "priority" : task['priority'],
+                "created_by" : task['created_by'],
+                "created_at" : task['created_at'],
+                "Updated_at" : task['Updated_at'],
+                "updated_by" : task['updated_by'],
+            })
+
+        return l
+
+    async def get_task_by_id_repo(self, department_id, task_id):
+        collection = self.db['tasks']
+        
+        task = await collection.find_one({
+            "department_id" : ObjectId(department_id),
+            "_id" : ObjectId(task_id)
+        })
+        
+        if not task :
+            raise TaskDoesNotExists("Task is not present")
+        
+        data = {
+                "title" : task['title'],
+                "description" : task['description'],
+                "department_id" : str(task['department_id']),
+                "status"  : task['status'],
+                "custome_fields" : task['custome_fields'],
+                "due_date" : task['due_date'],
+                "priority" : task['priority'],
+                "created_by" : task['created_by'],
+                "created_at" : task['created_at'],
+                "Updated_at" : task['Updated_at'],
+                "updated_by" : task['updated_by'],
+            }
+        
+        return data 

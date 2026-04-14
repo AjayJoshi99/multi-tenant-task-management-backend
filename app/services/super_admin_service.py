@@ -9,6 +9,6 @@ class SuperAdminServices:
 
     async def super_admin_service(self, super_email : str, super_pass, new_user: str):
         if not settings.SUPER_ADMIN_EMAIL == super_email or not settings.SUPER_ADMIN_PASSWORD == super_pass :
-            InvalidSuperAdminCredentials(message="Invalid Super admin credentials")
+            raise InvalidSuperAdminCredentials(message="Invalid Super admin credentials")
 
         return await self.repo.super_admin_repo(new_user)

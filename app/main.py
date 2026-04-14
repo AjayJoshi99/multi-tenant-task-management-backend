@@ -4,6 +4,7 @@ from app.api.super_admin_routes import super_admin_router
 from app.api.user_register_routes import auth_router
 from app.api.manager_routes import manager_router
 from app.api.department_admin_routes import dept_admin_router
+from app.api.employee_routes import employee_router
 
 from app.exceptions.custome_exception_classes import BaseAppException
 from app.exceptions.custome_exception_handler import custom_exception_handler
@@ -22,3 +23,4 @@ app.include_router(super_admin_router, tags=["Super Admin Routes"])
 app.include_router(auth_router, tags=["Auth Routes"], prefix="/app/api/v1/auth")
 app.include_router(manager_router, tags=["Manager Routes"], prefix="/app/api/v1/manager")
 app.include_router(dept_admin_router, tags=['Department Admin Routes'], prefix="/app/api/v1/admin")
+app.include_router(employee_router, tags=["Employee Router"], prefix="/app/api/v1/employee")

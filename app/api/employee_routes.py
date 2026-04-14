@@ -1,0 +1,30 @@
+from fastapi import APIRouter, Depends
+from pymongo.asynchronous.database import AsyncDatabase
+from typing import Annotated
+
+from app.services.employee_services import EmployeeServices
+from app.schemas.employee_schemas import TaskRequest
+from app.dependencies.dependencies import get_current_user
+from app.database.connections import get_db
+
+employee_router = APIRouter()
+
+
+@employee_router.get("/get-departments")
+async def get_departments_of_user(curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
+    return await EmployeeServices(db).get_all_department_of_user_service(curr_user)
+
+
+@employee_router.post("/create-task")
+async def create_new_task(department_id, task_details : TaskRequest ,curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
+    return await EmployeeServices(db).create_new_task_service(task_details, department_id, curr_user)
+
+
+@employee_router.get("/get-task-me")
+async def get_currently_assigned_task(curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
+    return await EmployeeServices(db).get_assigned_tasks_service(curr_user)
+
+
+@employee_router.get("get-task/{task_id}")
+async def get_task_by_id(task_id, department_id, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
+    return await EmployeeServices(db).get_task_by_id_service(task_id, department_id, curr_user)
