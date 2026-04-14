@@ -34,9 +34,3 @@ class ManagerServices:
         
         return await self.repo.add_admin_to_department_repo(department_id, user_id, curr_user)
     
-    async def add_user_to_department_service(self, department_id, user_ids, curr_user):
-        
-        if await self.repo.check_department_exixtance(department_id) :
-            raise DepartmentAlreadyExists("Department alreayd Exists")
-        
-        return await self.repo.add_user_to_department_repo(department_id, user_ids, curr_user)
