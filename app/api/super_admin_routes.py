@@ -8,7 +8,7 @@ from app.database.connections import get_db
 
 super_admin_router = APIRouter()
 
-@super_admin_router.post("/create-manager/{super_admin_email}/{super_admin_password}")
+@super_admin_router.post("/create-manager")
 async def create_manager(new_user : NewUserRequest, super_admin_email : str, super_admin_password : str, db: Annotated[AsyncDatabase , Depends(get_db)] ):
     return await SuperAdminServices(db).super_admin_service(super_admin_email,super_admin_password, new_user)
 

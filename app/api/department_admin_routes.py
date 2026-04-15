@@ -16,4 +16,9 @@ async def add_user_to_department(department_id, user_ids : ListOfUsers , curr_us
 
 @dept_admin_router.get("/get-users")
 async def get_department_employess(department_id, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
-    return await DepartmentAdminServices(db).get_all_department_users(department_id, curr_user)
+    return await DepartmentAdminServices(db).get_all_department_users(department_id, [], curr_user)
+
+
+@dept_admin_router.delete("/delete_user")
+async def delete_user(department_id, user_id, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
+    return await DepartmentAdminServices(db).delete_user_service(department_id, user_id, curr_user)

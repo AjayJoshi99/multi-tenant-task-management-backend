@@ -10,15 +10,23 @@ class DepartmentAdminServices:
     @check_permission
     async def add_user_to_department_service(self, department_id, user_ids, curr_user):
         
-        if await self.repo.check_department_existance(department_id) :
+        if not await self.repo.check_department_existance(department_id) :
             raise DepartmentDoesNotExists("Department does not Exists")
         
         return await self.repo.add_user_to_department_repo(department_id, user_ids, curr_user)
     
     @check_permission
-    async def get_all_department_users(self, department_id, curr_user):
+    async def get_all_department_users(self, department_id, user_ids, curr_user):
         
-        if await self.repo.check_department_existance(department_id) :
+        if not await self.repo.check_department_existance(department_id) :
             raise DepartmentDoesNotExists("Department does not Exists")
         
         return await self.repo.get_all_department_users_repo(department_id)
+
+    @check_permission
+    async def delete_user_service(self, department_id, user_id, curr_user):
+
+        if not await self.repo.check_department_existance(department_id) :
+            raise DepartmentDoesNotExists("Department does not Exists")
+        
+        return await self.repo.delete_user_repo(department_id, user_id, curr_user)

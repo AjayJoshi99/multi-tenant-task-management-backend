@@ -11,6 +11,7 @@ class ManagerServices:
 
         if await self.repo.check_department_exixtance(department.department_name) :
             raise DepartmentAlreadyExists("Department alreayd Exists")
+        
         return await self.repo.add_department_repo(department, user_data)
     
     async def get_all_users_service(self, user_data):
@@ -34,3 +35,13 @@ class ManagerServices:
         
         return await self.repo.add_admin_to_department_repo(department_id, user_id, curr_user)
     
+    async def delete_department_service(self, department_id, curr_user):
+        data = await self.repo.check_user_department_existance(department_id, curr_user['user_id'])
+
+        if not data['department']:
+            raise DepartmentDoesNotExists("Invalid Department ID")
+
+        return await self.repo.delete_department_repo(department_id, curr_user)
+    
+    async def change_admin_role(self, department_id, user_id, curr_user):
+        return await self.repo.change_admin_role_repo(department_id, user_id, curr_user)

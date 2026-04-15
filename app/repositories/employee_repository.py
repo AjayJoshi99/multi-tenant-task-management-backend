@@ -8,6 +8,16 @@ class EmployeeRepository:
     def __init__(self, db_session):
         self.db = db_session
 
+    async def check_department_existance(self, department_id):
+        collection = self.db['departments']
+
+        department = await collection.find_one({
+            "_id" : ObjectId(department_id),
+            "is_active" : True
+        })
+
+        return department
+
     async def get_all_department_of_user_repo(self, curr_user):
         collection = self.db["user_department"]
 
@@ -31,6 +41,9 @@ class EmployeeRepository:
                         "is_active": "$department_details.is_active",
                     }
                 },
+                {
+                    "$match": {"is_active": True}
+                }
             ]
         )
 

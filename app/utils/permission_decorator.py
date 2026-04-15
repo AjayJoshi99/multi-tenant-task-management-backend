@@ -6,9 +6,9 @@ from app.database.connections import get_db
 
 def check_permission(func):
     async def wrapper(*args, **kwargs):
-        print(*args)
-        user_id = args[2]["user_id"]
-        is_manager = args[2]["is_manager"]
+        
+        user_id = args[3]["user_id"]
+        is_manager = args[3]["is_manager"]
 
         if not is_manager :
             
