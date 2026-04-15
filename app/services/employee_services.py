@@ -19,7 +19,7 @@ class EmployeeServices:
 
         data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
 
-        if not data : 
+        if not data and not curr_user['ia_manager'] : 
             raise NotAuthorized("User is not part of given department")
         
         return await self.repo.create_new_task_repo(task_detail, department_id, curr_user)
@@ -36,7 +36,7 @@ class EmployeeServices:
         
         data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
 
-        if not data : 
+        if not data and not curr_user['ia_manager']: 
             raise NotAuthorized("User is not part of given department")
 
         return await self.repo.get_task_by_id_repo(department_id, task_id)
@@ -74,3 +74,11 @@ class EmployeeServices:
             raise NotAuthorized("Given user is not part of given department")
             
         return await self.repo.assign_task_to_user_repo(task_id, user_id)
+    
+    async def delete_task_service(self, task_id, department_id, curr_user):
+        data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
+
+        if not curr_user['is_manager'] and not data  and not data['role'] == 'admin':
+            raise NotAuthorized("Currect user is not part of given department")
+
+        return await self.repo.delete_task_repo(task_id, curr_user)

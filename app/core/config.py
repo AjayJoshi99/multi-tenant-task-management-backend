@@ -14,5 +14,7 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_EXPIRE_MINUTES : int
     ENCRYPTION_ALGO : str
     PASS_HASHING_ALGORITHM : str
+    REDIS_HOST : str
+    REDIS_PORT : int 
 
 settings = Settings()

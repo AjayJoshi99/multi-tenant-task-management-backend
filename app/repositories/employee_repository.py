@@ -68,7 +68,7 @@ class EmployeeRepository:
         collection = self.db["user_department"]
 
         data = await collection.find_one(
-            {"department_id": ObjectId(department_id), "user_id": ObjectId(user_id)}
+            {"department_id": ObjectId(department_id), "user_id": ObjectId(user_id), "is_active" : True}
         )
 
         return data
@@ -83,7 +83,8 @@ class EmployeeRepository:
         user_department = self.db["user_department"]
 
         for user_id in task_detail.assign_ids:
-            user = await user_department.find_one({"user_id": ObjectId(user_id)})
+            if not user_id : continue
+            user = await user_department.find_one({"user_id": ObjectId(user_id), "department_id" : ObjectId(department_id)})
             if not user:
                 false_ids.append(user_id)
                 continue
@@ -117,7 +118,7 @@ class EmployeeRepository:
 
     async def get_all_assigned_task(self, curr_user):
         collection = self.db["tasks"]
-
+        
         cursor = collection.find({"assigned_ids": ObjectId(curr_user["user_id"])})
 
         tasks = await cursor.to_list(length=None)
@@ -134,10 +135,10 @@ class EmployeeRepository:
                     "custome_fields": task["custome_fields"],
                     "due_date": task["due_date"],
                     "priority": task["priority"],
-                    "created_by": task["created_by"],
+                    "created_by": str(task["created_by"]),
                     "created_at": task["created_at"],
                     "Updated_at": task["Updated_at"],
-                    "updated_by": task["updated_by"],
+                    "updated_by": str(task["updated_by"]),
                 }
             )
 
@@ -147,7 +148,7 @@ class EmployeeRepository:
         collection = self.db["tasks"]
 
         task = await collection.find_one(
-            {"department_id": ObjectId(department_id), "_id": ObjectId(task_id)}
+            {"department_id": ObjectId(department_id), "_id": ObjectId(task_id), "is_active" : True}
         )
 
         if not task:
@@ -165,6 +166,7 @@ class EmployeeRepository:
             "created_at": task["created_at"],
             "Updated_at": task["Updated_at"],
             "updated_by": task["updated_by"],
+            "is_active" : True
         }
 
         return data
@@ -173,7 +175,7 @@ class EmployeeRepository:
         collection = self.db["tasks"]
 
         task = await collection.find_one(
-            {"_id": ObjectId(task_id), "created_by": ObjectId(user_id)}
+            {"_id": ObjectId(task_id), "created_by": ObjectId(user_id), "is_active": True}
         )
 
         return task
@@ -212,3 +214,19 @@ class EmployeeRepository:
         )
 
         return {"message" : "Task Updated Successfully"}
+    
+    async def delete_task_repo(self, task_id, curr_user):
+        collection = self.db['tasks']
+
+        data = await collection.update_one(
+            {"_id": ObjectId(task_id)},
+            {
+                "$set" : {
+                    "is_active" : False,
+                    "updated_by" : ObjectId(curr_user['user_id']),
+                    "updated_at" : datetime.now()
+                }
+            }
+        )
+
+        return {"message" : "Task is Deleted Successfully"}

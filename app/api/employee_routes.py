@@ -31,7 +31,7 @@ async def get_task_by_id(task_id, department_id, curr_user : Annotated[dict, Dep
     return await EmployeeServices(db).get_task_by_id_service(task_id, department_id, curr_user)
 
 
-@employee_router.put("update-task")
+@employee_router.put("/update-task")
 async def update_task_by_id(department_id, task_details : TaskUpdate ,curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
     return await EmployeeServices(db).update_task_by_id(department_id, task_details, curr_user)
 
@@ -39,3 +39,8 @@ async def update_task_by_id(department_id, task_details : TaskUpdate ,curr_user 
 @employee_router.patch("/update-task")
 async def assign_task_to_user(task_id, department_id, user_id, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
     return await EmployeeServices(db).assign_task_service(department_id, task_id, user_id, curr_user )
+
+
+@employee_router.delete("/delete-tasks")
+async def delete_task(task_id, department_id, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
+    return await EmployeeServices(db).delete_task_service(task_id, department_id, curr_user)
