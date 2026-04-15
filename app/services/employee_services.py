@@ -1,5 +1,6 @@
 from app.repositories.employee_repository import EmployeeRepository
 from app.exceptions.custome_exception_classes import NotAuthorized, DepartmentDoesNotExists
+from app.utils.send_mail_celery import send_notification_mail
 
 
 class EmployeeServices:
@@ -19,10 +20,22 @@ class EmployeeServices:
 
         data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
 
-        if not data and not curr_user['ia_manager'] : 
+        if not data and not curr_user['is_manager'] : 
             raise NotAuthorized("User is not part of given department")
         
-        return await self.repo.create_new_task_repo(task_detail, department_id, curr_user)
+        result = await self.repo.create_new_task_repo(task_detail, department_id, curr_user)
+
+        emails = await self.repo.get_email_from_user_id(result['Assigned_ids'])
+
+        data = {
+            "title" : task_detail.title,
+            "description": task_detail.description,
+            "priority" : task_detail.priority
+        }
+
+        send_notification_mail.delay(emails, data)
+
+        return result
     
     async def get_assigned_tasks_service(self, curr_user):
         return await self.repo.get_all_assigned_task(curr_user)
@@ -36,7 +49,7 @@ class EmployeeServices:
         
         data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
 
-        if not data and not curr_user['ia_manager']: 
+        if not data and not curr_user['is_manager']: 
             raise NotAuthorized("User is not part of given department")
 
         return await self.repo.get_task_by_id_repo(department_id, task_id)
@@ -52,7 +65,7 @@ class EmployeeServices:
         data2 =  await self.repo.check_task_ownership(curr_user['user_id'], task_details.task_id)
 
         if (not curr_user['is_manager'] and not data1) and (not data1['role'] == 'admin') and not data2:
-            raise NotAuthorized("User is not part of given department")
+            raise NotAuthorized("User is not part of given department or not owner of task")
         
         return await self.repo.update_task_by_id_repo(department_id, task_details.task_id, task_details, curr_user['user_id']) 
 
@@ -72,8 +85,20 @@ class EmployeeServices:
         
         if not data3 :
             raise NotAuthorized("Given user is not part of given department")
-            
-        return await self.repo.assign_task_to_user_repo(task_id, user_id)
+    
+        result = await self.repo.assign_task_to_user_repo(task_id, user_id)
+        
+        emails = await self.repo.get_email_from_user_id([user_id])
+
+        task_data = {
+            "title" : data1['title'],
+            "description": data1['description'],
+            "priority" : data1['priority']
+        }
+
+        send_notification_mail.delay(emails, task_data)
+
+        return result
     
     async def delete_task_service(self, task_id, department_id, curr_user):
         data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])

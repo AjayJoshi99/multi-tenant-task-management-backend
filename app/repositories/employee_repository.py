@@ -17,6 +17,18 @@ class EmployeeRepository:
         })
 
         return department
+    
+    async def get_email_from_user_id(self, user_ids: list):
+        collection = self.db['users']
+
+        email_list = list()
+
+        for user_id in user_ids:
+            user = await collection.find_one({"_id" : ObjectId(user_id)})
+            email_list.append(user['email'])
+
+        print(email_list)
+        return email_list
 
     async def get_all_department_of_user_repo(self, curr_user):
         collection = self.db["user_department"]
@@ -106,6 +118,7 @@ class EmployeeRepository:
             "updated_by": ObjectId(
                 curr_user["user_id"],
             ),
+            "is_active" : True
         }
 
         task = await collection.insert_one(data)

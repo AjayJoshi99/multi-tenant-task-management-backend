@@ -68,7 +68,11 @@ class DepartmentAdminRepository:
 
             true_ids.append(user_id)
 
-        return {f"User added to department are : {true_ids}. Users with wrong ids are : {false_ids}. Users already exists are : {already_exixts}"}
+        return {"message" : "User added to department",
+                "added_users" : true_ids,
+                "wrong_id_users" : false_ids,
+                "already_exists_users" : already_exixts
+                }
     
     async def get_all_department_users_repo(self, department_id):
 
