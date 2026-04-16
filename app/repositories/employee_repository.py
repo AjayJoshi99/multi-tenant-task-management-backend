@@ -74,7 +74,7 @@ class EmployeeRepository:
                 }
             )
 
-        return l
+        return {"departments" : l}
 
     async def check_user_department_repo(self, department_id, user_id):
         collection = self.db["user_department"]
@@ -239,6 +239,8 @@ class EmployeeRepository:
             "updated_by": str(task["updated_by"]),
             "is_active": task.get("is_active", True)
         }
+    
+    
     async def assign_task_to_user_repo(self, task_id, user_id):
         collection = self.db['tasks']
 

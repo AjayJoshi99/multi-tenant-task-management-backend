@@ -14,3 +14,7 @@ class UserRegister(BaseModel):
         if self.password != self.confirmed_pass :
             raise ValueError('Passwords do not match')
         return self
+
+
+class SuperAdminResponse(BaseModel):
+    message : str

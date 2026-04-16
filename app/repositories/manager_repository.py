@@ -93,10 +93,10 @@ class ManagerRepository:
                 "description" : department["description"],
                 "created_at" : str(department['created_at']),
                 "is_active" : department['is_active'],
-                "created_by" : department['created_by']
+                "created_by" : str(department['created_by'])
             })
 
-        return l
+        return {"departments" : l}
     
     async def get_all_users(self):
         collection = self.db['users']
@@ -115,7 +115,7 @@ class ManagerRepository:
                 "verified" : user['verified']
             })
        
-        return users_data
+        return {"users":users_data}
     
     async def add_admin_to_department_repo(self, department_id, user_id, curr_user):
         collection = self.db['user_department']

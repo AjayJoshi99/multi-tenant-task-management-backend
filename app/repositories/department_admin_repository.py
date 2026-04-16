@@ -125,7 +125,7 @@ class DepartmentAdminRepository:
                 "role" : user["role"]
             })
 
-        return l
+        return {"users" : l}
 
     async def delete_user_repo(self, department_id, user_id, curr_user):
         collection = self.db['user_department']

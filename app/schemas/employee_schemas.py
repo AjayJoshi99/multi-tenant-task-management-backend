@@ -24,3 +24,45 @@ class TaskUpdate(BaseModel):
     )
     due_date : datetime =  Field(default_factory=lambda: datetime.now() + timedelta(minutes=60)) 
 
+
+class Departments(BaseModel):
+    department_id : str
+    department_name : str
+    description : str
+    created_at : str
+    is_active : str | bool
+
+
+class GetDepartmentsResponse(BaseModel):
+    departments : List[Departments]
+
+
+class CreateTaskResponse(BaseModel):
+    message : str
+    task_id : str 
+    task : dict[str, Any]
+    Assigned_ids : List[str | None]
+    Invalid_ids : List[str | None]
+
+
+class TaskSchema(BaseModel):
+    title : str
+    description : str 
+    department_id : str
+    status : str
+    custome_fields : Any
+    due_date : datetime 
+    priority : str 
+    created_by : str
+    created_at : datetime 
+    Updated_at : datetime
+    updated_by : str
+    is_active : str | bool
+
+
+class UpdateTask(BaseModel):
+    message : str
+
+
+class DeleteTask(BaseModel):
+    message: str
