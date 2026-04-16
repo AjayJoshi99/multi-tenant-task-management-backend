@@ -1,5 +1,6 @@
 from bson import ObjectId
 from datetime import datetime
+from pymongo import ReturnDocument
 
 from app.exceptions.custome_exception_classes import TaskDoesNotExists
 
@@ -121,9 +122,16 @@ class EmployeeRepository:
         }
 
         task = await collection.insert_one(data)
+        data['created_by'] = str(data['created_by'])
+        data['updated_by'] = str(data['updated_by'])
+        data['department_id'] = str(data['department_id'])
+        data['assigned_ids'] = [str(i) for i in data['assigned_ids']]
+        data.pop('_id')
 
         return {
-            "message": f"Task is created with task id {task.inserted_id}",
+            "message": f"Task is created",
+            "task_id" : str(task.inserted_id),
+            "task" : data,
             "Assigned_ids": true_ids,
             "Invalid_ids": false_ids,
         }
@@ -136,8 +144,10 @@ class EmployeeRepository:
         tasks = await cursor.to_list(length=None)
 
         l = list()
+        task_ids = list()
 
         for task in tasks:
+            task_ids.append(task['_id'])
             l.append(
                 {
                     "title": task["title"],
@@ -151,10 +161,13 @@ class EmployeeRepository:
                     "created_at": task["created_at"],
                     "Updated_at": task["Updated_at"],
                     "updated_by": str(task["updated_by"]),
+                     "is_active" : True
                 }
             )
 
-        return l
+        task_ids = [str(i) for i in task_ids]
+
+        return {"data" : l, "task_ids" : task_ids}
 
     async def get_task_by_id_repo(self, department_id, task_id):
         collection = self.db["tasks"]
@@ -174,10 +187,10 @@ class EmployeeRepository:
             "custome_fields": task["custome_fields"],
             "due_date": task["due_date"],
             "priority": task["priority"],
-            "created_by": task["created_by"],
+            "created_by": str(task["created_by"]),
             "created_at": task["created_at"],
             "Updated_at": task["Updated_at"],
-            "updated_by": task["updated_by"],
+            "updated_by": str(task["updated_by"]),
             "is_active" : True
         }
 
@@ -195,7 +208,7 @@ class EmployeeRepository:
     ):
         collection = self.db["tasks"]
 
-        updated_task = await collection.update_one(
+        task = await collection.find_one_and_update(
             {"department_id": ObjectId(department_id), "_id": ObjectId(task_id)},
             {
                 "$set": {
@@ -209,10 +222,23 @@ class EmployeeRepository:
                     "updated_by": ObjectId(user_id),
                 }
             },
+            return_document=ReturnDocument.AFTER  
         )
 
-        return {"message": "task updated successfully"}
-
+        return {
+            "title": task["title"],
+            "description": task["description"],
+            "department_id": str(task["department_id"]),
+            "status": task["status"],
+            "custome_fields": task.get("custome_fields", []), 
+            "due_date": task["due_date"],
+            "priority": task["priority"],
+            "created_by": str(task["created_by"]),
+            "created_at": task["created_at"],
+            "Updated_at": task["Updated_at"],
+            "updated_by": str(task["updated_by"]),
+            "is_active": task.get("is_active", True)
+        }
     async def assign_task_to_user_repo(self, task_id, user_id):
         collection = self.db['tasks']
 
@@ -240,3 +266,33 @@ class EmployeeRepository:
         )
 
         return {"message" : "Task is Deleted Successfully"}
+    
+    async def get_department_tasks_repo(self, department_id):
+        collection = self.db['tasks']
+
+        cursor = collection.find({"department_id": ObjectId(department_id), "is_active" : True})
+
+        result = await cursor.to_list(length=None)
+        
+        data = []
+        task_ids = []
+        for task in result:
+            task_ids.append(task['_id'])
+            data.append({
+                "title": task["title"],
+                "description": task["description"],
+                "department_id": str(task["department_id"]),
+                "status": task["status"],
+                "custome_fields": task["custome_fields"],
+                "due_date": task["due_date"],
+                "priority": task["priority"],
+                "created_by": str(task["created_by"]),
+                "created_at": task["created_at"],
+                "Updated_at": task["Updated_at"],
+                "updated_by": str(task["updated_by"]),
+                "is_active" : True
+            })
+
+        task_ids= [str(i) for i in task_ids]
+
+        return {"data" : data, "task_ids" : task_ids}

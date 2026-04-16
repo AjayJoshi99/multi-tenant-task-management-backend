@@ -1,12 +1,14 @@
 from app.repositories.employee_repository import EmployeeRepository
 from app.exceptions.custome_exception_classes import NotAuthorized, DepartmentDoesNotExists
 from app.utils.send_mail_celery import send_notification_mail
+from app.utils.redis_caching_functions import TaskCaching
 
 
 class EmployeeServices:
     def __init__(self, db_session):
         self.db = db_session
         self.repo = EmployeeRepository(self.db)
+        self.caching = TaskCaching()
 
     async def get_all_department_of_user_service(self, curr_user):
         return await self.repo.get_all_department_of_user_repo(curr_user)
@@ -33,12 +35,26 @@ class EmployeeServices:
             "priority" : task_detail.priority
         }
 
+        self.caching.add_task(department_id, result['task_id'], result['task'])
+
+        self.caching.add_task_to_personal_list(result['task_id'], task_detail.assign_ids)
+        
         send_notification_mail.delay(emails, data)
 
         return result
     
     async def get_assigned_tasks_service(self, curr_user):
-        return await self.repo.get_all_assigned_task(curr_user)
+
+        cache = self.caching.get_task_list_personal(curr_user['user_id'])
+
+        if cache :
+            return cache 
+        
+        result = await self.repo.get_all_assigned_task(curr_user)
+
+        self.caching.add_tasks_user(result['task_ids'], result['data'], curr_user['user_id'])
+        
+        return result["data"]
     
     async def get_task_by_id_service(self, task_id, department_id, curr_user):
 
@@ -51,8 +67,17 @@ class EmployeeServices:
 
         if not data and not curr_user['is_manager']: 
             raise NotAuthorized("User is not part of given department")
+        
+        cache = self.caching.get_task(task_id)
 
-        return await self.repo.get_task_by_id_repo(department_id, task_id)
+        if cache :
+            return cache
+
+        result = await self.repo.get_task_by_id_repo(department_id, task_id)
+
+        self.caching.add_task(department_id, task_id, data)
+
+        return result
     
     async def update_task_by_id(self, department_id, task_details, curr_user):
 
@@ -67,7 +92,11 @@ class EmployeeServices:
         if (not curr_user['is_manager'] and not data1) and (not data1['role'] == 'admin') and not data2:
             raise NotAuthorized("User is not part of given department or not owner of task")
         
-        return await self.repo.update_task_by_id_repo(department_id, task_details.task_id, task_details, curr_user['user_id']) 
+        result = await self.repo.update_task_by_id_repo(department_id, task_details.task_id, task_details, curr_user['user_id']) 
+        self.caching.delete_task(department_id, task_details.task_id)
+        self.caching.add_task(department_id,  task_details.task_id, result)
+        
+        return result
 
     async def assign_task_service(self, department_id, task_id, user_id, curr_user):
 
@@ -95,8 +124,12 @@ class EmployeeServices:
             "priority" : data4['priority']
         }
 
-        send_notification_mail.delay(emails, task_data)
         result = await self.repo.assign_task_to_user_repo(task_id, user_id)
+
+        send_notification_mail.delay(emails, task_data)
+
+        self.caching.add_task_to_personal_list(task_id, [user_id])
+
         return result
     
     async def delete_task_service(self, task_id, department_id, curr_user):
@@ -104,5 +137,24 @@ class EmployeeServices:
 
         if not curr_user['is_manager'] and not data  and not data['role'] == 'admin':
             raise NotAuthorized("CurrLogged in user is not part of given department")
+        
+        self.caching.delete_task(department_id, task_id)
 
         return await self.repo.delete_task_repo(task_id, curr_user)
+    
+    async def get_department_tasks_service(self, department_id, curr_user):
+        data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
+
+        if not curr_user['is_manager'] and not data  and not data['role'] == 'admin':
+            raise NotAuthorized("CurrLogged in user is not part of given department")
+        
+        cache = self.caching.get_task_list_personal(department_id)
+
+        if cache :
+            return cache
+        
+        result = await self.repo.get_department_tasks_repo(department_id)
+
+        self.caching.add_tasks_user(result['task_ids'], result['data'], curr_user['user_id'])
+        
+        return result['data'] 

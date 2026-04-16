@@ -21,6 +21,11 @@ async def create_new_task(department_id, task_details : TaskRequest ,curr_user :
     return await EmployeeServices(db).create_new_task_service(task_details, department_id, curr_user)
 
 
+@employee_router.get("/get-tasks-department")
+async def get_currently_department_tasks(department_id, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
+    return await EmployeeServices(db).get_department_tasks_service(department_id, curr_user)
+
+
 @employee_router.get("/get-task-me")
 async def get_currently_assigned_task(curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
     return await EmployeeServices(db).get_assigned_tasks_service(curr_user)
