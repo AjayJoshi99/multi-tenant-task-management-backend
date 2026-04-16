@@ -17,7 +17,12 @@ conf = ConnectionConfig(
 )
 
 
-@shared_task
+@shared_task(
+    autoretry_for=(Exception,),
+    retry_backoff=True,         
+    retry_jitter=True,         
+    max_retries=3              
+)
 def send_notification_mail(email_to: list, task_data):
     asyncio.run(_send_notification_email(email_to, task_data))
 

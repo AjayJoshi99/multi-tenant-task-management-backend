@@ -148,17 +148,3 @@ class ManagerRepository:
         )
         print(department)
         return {"message" : "Department is deleted"}
-    
-    async def change_admin_role_repo(self, department_id, user_id, curr_user):
-        collection = self.db['user_department']
-
-        data = await collection.update_one(
-            {'user_id' : ObjectId(user_id), "department_id" : ObjectId(department_id)},
-            {
-                "$set" : {
-                    "role" : "user"
-                }
-            }
-        )
-
-        return {"message" : "Role of Admin is changed to User"}

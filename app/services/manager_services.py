@@ -42,6 +42,3 @@ class ManagerServices:
             raise DepartmentDoesNotExists("Invalid Department ID")
 
         return await self.repo.delete_department_repo(department_id, curr_user)
-    
-    async def change_admin_role(self, department_id, user_id, curr_user):
-        return await self.repo.change_admin_role_repo(department_id, user_id, curr_user)

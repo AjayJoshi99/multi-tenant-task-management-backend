@@ -36,7 +36,7 @@ async def update_task_by_id(department_id, task_details : TaskUpdate ,curr_user 
     return await EmployeeServices(db).update_task_by_id(department_id, task_details, curr_user)
 
 
-@employee_router.patch("/update-task")
+@employee_router.patch("/assign-task")
 async def assign_task_to_user(task_id, department_id, user_id, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
     return await EmployeeServices(db).assign_task_service(department_id, task_id, user_id, curr_user )
 

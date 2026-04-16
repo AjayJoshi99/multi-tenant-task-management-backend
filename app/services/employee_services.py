@@ -79,31 +79,30 @@ class EmployeeServices:
         data1 =  await self.repo.check_task_ownership(curr_user['user_id'], task_id)
         data2 = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
         data3 = await self.repo.check_user_department_repo(department_id, user_id)
+        data4 = await self.repo.get_task_by_id_repo(department_id, task_id)
 
         if (not data1) and (not curr_user['is_manager']) and (not data2['role'] == 'admin'):
             raise NotAuthorized("Currect user is not part of given department")
         
         if not data3 :
             raise NotAuthorized("Given user is not part of given department")
-    
-        result = await self.repo.assign_task_to_user_repo(task_id, user_id)
         
         emails = await self.repo.get_email_from_user_id([user_id])
 
         task_data = {
-            "title" : data1['title'],
-            "description": data1['description'],
-            "priority" : data1['priority']
+            "title" : data4['title'],
+            "description": data4['description'],
+            "priority" : data4['priority']
         }
 
         send_notification_mail.delay(emails, task_data)
-
+        result = await self.repo.assign_task_to_user_repo(task_id, user_id)
         return result
     
     async def delete_task_service(self, task_id, department_id, curr_user):
         data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
 
         if not curr_user['is_manager'] and not data  and not data['role'] == 'admin':
-            raise NotAuthorized("Currect user is not part of given department")
+            raise NotAuthorized("CurrLogged in user is not part of given department")
 
         return await self.repo.delete_task_repo(task_id, curr_user)

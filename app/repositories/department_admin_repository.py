@@ -18,6 +18,16 @@ class DepartmentAdminRepository:
         if not department : return False
         return True
     
+    async def check_department_user_existance(self, department_id, user_id):
+        collection = self.db['user_department']
+
+        data = await collection.find_one(
+            {"user_id" : ObjectId(user_id), "department_id" : ObjectId(department_id)}
+        )
+    
+        return data
+
+    
     async def add_user_to_department_repo(self, department_id, user_ids, curr_user):
         collection = self.db['user_department']
         false_ids = list()
@@ -131,3 +141,19 @@ class DepartmentAdminRepository:
             raise UserDoesNotExists("User is not part of given department")
 
         return {"message" : "User deleted Successfully"}
+    
+    async def change_admin_role_repo(self, department_id, user_id, curr_user):
+        collection = self.db['user_department']
+
+        await collection.update_one(
+            {"department_id" : ObjectId(department_id), "user_id" : ObjectId(user_id)},
+            {
+                "$set" : {
+                    "role" : "admin",
+                    "updated_at" : datetime.now(),
+                    "updated_by" : ObjectId(curr_user['user_id'])
+                }
+            }
+        )
+
+        return {"message" : "Role is updated successfully!"}

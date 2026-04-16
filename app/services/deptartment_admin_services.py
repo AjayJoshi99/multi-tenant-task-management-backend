@@ -30,3 +30,11 @@ class DepartmentAdminServices:
             raise DepartmentDoesNotExists("Department does not Exists")
         
         return await self.repo.delete_user_repo(department_id, user_id, curr_user)
+    
+    @check_permission
+    async def change_admin_role(self, department_id, user_id, curr_user):
+
+        if not await self.repo.check_department_user_existance(department_id, user_id):
+            raise  DepartmentDoesNotExists("Department or User does not Exists")
+        
+        return await self.repo.change_admin_role_repo(department_id, user_id, curr_user)

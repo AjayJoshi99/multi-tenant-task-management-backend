@@ -27,7 +27,6 @@ class EmployeeRepository:
             user = await collection.find_one({"_id" : ObjectId(user_id)})
             email_list.append(user['email'])
 
-        print(email_list)
         return email_list
 
     async def get_all_department_of_user_repo(self, curr_user):
@@ -186,11 +185,9 @@ class EmployeeRepository:
 
     async def check_task_ownership(self, user_id, task_id):
         collection = self.db["tasks"]
-
         task = await collection.find_one(
             {"_id": ObjectId(task_id), "created_by": ObjectId(user_id), "is_active": True}
         )
-
         return task
 
     async def update_task_by_id_repo(
