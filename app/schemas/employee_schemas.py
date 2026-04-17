@@ -51,11 +51,11 @@ class TaskSchema(BaseModel):
     department_id : str
     status : str
     custome_fields : Any
-    due_date : datetime 
+    due_date : datetime | str
     priority : str 
     created_by : str
-    created_at : datetime 
-    Updated_at : datetime
+    created_at : datetime | str
+    Updated_at : datetime | str
     updated_by : str
     is_active : str | bool
 

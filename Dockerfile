@@ -13,4 +13,3 @@ RUN uv sync
 COPY . .
 
 CMD ["uv", "run", "python", "run.py", "--host", "0.0.0.0", "--port", "8000"]
-

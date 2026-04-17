@@ -144,13 +144,14 @@ class EmployeeServices:
     
     async def get_department_tasks_service(self, department_id, curr_user):
         data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
-
-        if not curr_user['is_manager'] and not data  and not data['role'] == 'admin':
+        print(data)
+        print(curr_user)
+        if not curr_user['is_manager'] and (not data  or not data['role'] == 'admin'):
             raise NotAuthorized("CurrLogged in user is not part of given department")
         
         cache = self.caching.get_task_list_personal(department_id)
-
-        if cache :
+        
+        if cache and cache != [{}]:
             return cache
         
         result = await self.repo.get_department_tasks_repo(department_id)

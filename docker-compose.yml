@@ -7,9 +7,9 @@ services:
     env_file:
       - .env
     environment:
-      -REDIS_HOST: redis-service
-      -CELERY_BROKER: "redis://redis-service:6379/0"
-      -CELERY_BACKEND: "redis://redis-service:6379/0"
+      REDIS_HOST: redis-service
+      CELERY_BROKER: "redis://redis-service:6379/0"
+      CELERY_BACKEND: "redis://redis-service:6379/0"
     depends_on:
       - redis-service
       - celery_worker
@@ -30,5 +30,3 @@ services:
     container_name: redis-container
     ports:
       - 6379:6379
-    
-  
