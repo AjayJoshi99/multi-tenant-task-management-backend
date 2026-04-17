@@ -18,7 +18,7 @@ class TaskCaching:
         redis_server.lpush(key, task_id)
 
         task_detail = cls.prepare_for_redis(task_detail)
-        task_key = f"task_key{task_id}"
+        task_key = f"task_key:{task_id}"
         redis_server.hset(task_key, mapping=task_detail)
         
     @classmethod
@@ -56,20 +56,20 @@ class TaskCaching:
     @classmethod
     def add_task_to_personal_list(cls, task_id, user_ids):
         for id in user_ids:
-            id = str(id)
-            key = f"task_list:{id}"
+            str_id = str(id)
+            key = f"task_list:{str_id}"
             redis_server.lpush(key, task_id)
 
     @classmethod
     def get_task_personal_list(cls, user_id ):
-        key = f"task_list:{user_id}:{id}"
+        key = f"task_list:{user_id}"
         return redis_server.lrange(key, 0, -1)
     
     @classmethod
     def set_task(cls, task_id, data):
-        task_detail = cls.prepare_for_redis(task_detail)
-        task_key = f"task_key{task_id}"
-        redis_server.hset(task_key, mapping=data)
+        task_detail = cls.prepare_for_redis(data)
+        task_key = f"task_key:{task_id}"
+        redis_server.hset(task_key, mapping=task_detail)
     
     @classmethod
     def get_task_list_personal(cls, user_id):

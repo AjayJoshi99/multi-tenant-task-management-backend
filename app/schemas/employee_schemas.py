@@ -29,7 +29,7 @@ class Departments(BaseModel):
     department_id : str
     department_name : str
     description : str
-    created_at : str
+    created_at : Any 
     is_active : str | bool
 
 
