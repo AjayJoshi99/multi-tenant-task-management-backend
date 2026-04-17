@@ -5,6 +5,7 @@ from app.database.connections import get_db
 
 
 def check_permission(func):
+    """This decorator is used to check if the user has the permission to access the route. It checks if the user is a manager or an admin of the department. If the user is a manager, it allows access to all routes. If the user is an admin, it allows access to all routes except the ones that are only for managers."""
     async def wrapper(*args, **kwargs):
         
         user_id = args[3]["user_id"]

@@ -8,6 +8,7 @@ class SuperAdminServices:
         self.repo = SuperAdminRepository(self.db)
 
     async def super_admin_service(self, super_email : str, super_pass, new_user: str):
+        """ This service is responsible for creating a new super admin. It checks if the provided super admin credentials are valid and raises an exception if they are not. Otherwise, it calls the repository method to create the new super admin in the database. """
         if not settings.SUPER_ADMIN_EMAIL == super_email or not settings.SUPER_ADMIN_PASSWORD == super_pass :
             raise InvalidSuperAdminCredentials(message="Invalid Super admin credentials")
 

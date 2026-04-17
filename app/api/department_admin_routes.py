@@ -26,5 +26,5 @@ async def delete_user(department_id, user_id, curr_user : Annotated[dict, Depend
 
 
 @dept_admin_router.post("/change-role", response_model=ChangeRoleResponse)
-async def change_role_to_user(department_id, user_id, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
+async def change_role_to_admin(department_id, user_id, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
     return await DepartmentAdminServices(db).change_admin_role(department_id, user_id, curr_user)

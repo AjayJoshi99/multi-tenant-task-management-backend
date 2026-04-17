@@ -23,7 +23,7 @@ def create_app(testing = False):
     app.add_exception_handler(Exception, global_exception_handler)
 
     if not testing : 
-        # app.middleware("http")(log_requests_middleware)
+        app.middleware("http")(log_requests_middleware)
         app.middleware("http")(rate_limiter_using_redis)
 
     @app.get("/")

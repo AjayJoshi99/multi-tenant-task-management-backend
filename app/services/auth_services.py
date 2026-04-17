@@ -8,6 +8,7 @@ class AuthServices:
         self.repository = AuthRepository(self.db)
 
     async def register_user_service(self, new_user : dict):
+        # This methods checks if user with given email already exists or not, if exists then it raises an exception otherwise it creates a new user in database and returns the result
 
         if await self.repository.check_user_exixtance(new_user.email):
             raise UserAlreadyExists(message="User already exixts")
@@ -15,6 +16,7 @@ class AuthServices:
         return await self.repository.register_user_repository(new_user)
     
     async def login_user_service(self, response, user_data : dict) :
+        # This method checks if user with given email exists or not, if not exists then it raises an exception otherwise it checks for password correctness and if password is correct then it generates a JWT token and returns the result
 
         if not await self.repository.check_user_exixtance(user_data.username):
             raise UserDoesNotExists(message="User does not exists")

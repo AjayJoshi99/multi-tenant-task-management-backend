@@ -37,3 +37,8 @@ async def add_admin_to_department(department_id : str, user_id : str, curr_user 
 @manager_router.delete("/delete-department", response_model=DeleteDepartmentResponse)
 async def delete_department(department_id : str, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
     return await ManagerServices(db).delete_department_service(department_id, curr_user)
+
+
+@manager_router.post("/change-role")
+async def change_role_to_user(department_id : str,  user_id : str, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)] ):
+    return await ManagerServices(db).update_role_to_user_service(department_id, user_id, curr_user)

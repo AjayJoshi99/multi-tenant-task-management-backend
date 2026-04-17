@@ -9,7 +9,8 @@ class AuthRepository:
     def __init__(self, db_session):
         self.db = db_session
 
-    async def check_user_exixtance(self, user_email):
+    async def check_user_exixtance(self, user_email : str) -> bool:
+        """ This function checks if a user with the given email already exists in the database. It returns True if the user exists, and False otherwise. """
         collection = self.db['users']
         
         user = await collection.find_one({'email' : user_email})
@@ -18,12 +19,14 @@ class AuthRepository:
             return True 
         return False
     
-    async def get_hash_pass_repo(self, user_email):
+    async def get_hash_pass_repo(self, user_email : str) -> str:
+        """This function retrieves the hashed password for a user with the given email from the database. It returns the hashed password as a string."""
         collection = self.db['users']
         user = await collection.find_one({'email' : user_email})
         return user['hashed_pass']
 
-    async def register_user_repository(self, new_user):
+    async def register_user_repository(self, new_user : dict) -> dict:
+        """This function registers a new user in the database. It takes a new_user object as input, which contains the user's name, email, and password. The function hashes the user's password and stores the user's information in the database. It returns a message indicating that the user has been registered successfully."""
         collection = self.db['users']
 
         hashed_pass = get_hashed_password(new_user.password)
@@ -41,6 +44,7 @@ class AuthRepository:
         return {"message" : "user registerd!!!"}
     
     async def login_repo(self, response : Response, user_data) -> dict:
+        """This function handles the login process for a user. It takes a Response object and user_data as input. The function retrieves the user's information from the database based on the provided email, creates an access token and a refresh token, and sets the refresh token as an HTTP-only cookie in the response. Finally, it returns a dictionary containing the access token, refresh token, and token type."""
 
         collection = self.db["users"]
 

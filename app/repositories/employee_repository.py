@@ -9,7 +9,8 @@ class EmployeeRepository:
     def __init__(self, db_session):
         self.db = db_session
 
-    async def check_department_existance(self, department_id):
+    async def check_department_existance(self, department_id : str):
+        """ This function checks whether the department exists or not and also checks if it is active or not. """
         collection = self.db['departments']
 
         department = await collection.find_one({
@@ -20,6 +21,7 @@ class EmployeeRepository:
         return department
     
     async def get_email_from_user_id(self, user_ids: list):
+        """ This function gets the email of the user from the user id. It will return a list of email ids corresponding to the list of user ids. If the user id is wrong then it will return None for that user id. """
         collection = self.db['users']
 
         email_list = list()
@@ -30,7 +32,8 @@ class EmployeeRepository:
 
         return email_list
 
-    async def get_all_department_of_user_repo(self, curr_user):
+    async def get_all_department_of_user_repo(self, curr_user : dict):
+        """ This function gets all the departments of the user. It will return a list of departments along with their details in which the user is present and is active. """
         collection = self.db["user_department"]
 
         cursor = await collection.aggregate(
@@ -76,7 +79,8 @@ class EmployeeRepository:
 
         return {"departments" : l}
 
-    async def check_user_department_repo(self, department_id, user_id):
+    async def check_user_department_repo(self, department_id : str, user_id : str):
+        """ This function checks whether the user is part of the department or not and also checks if the user is active in the department or not. """
         collection = self.db["user_department"]
 
         data = await collection.find_one(
@@ -85,7 +89,8 @@ class EmployeeRepository:
 
         return data
 
-    async def create_new_task_repo(self, task_detail, department_id, curr_user):
+    async def create_new_task_repo(self, task_detail : dict, department_id : str, curr_user : dict):
+        """ This function creates a new task in the department. It will check whether the assigned users are part of the department or not. If the assigned user is not part of the department then it will not be assigned to the task and it will be added to the list of invalid user ids. If the assigned user is part of the department then it will be assigned to the task and it will be added to the list of valid user ids. It will return the details of the created task along with the list of valid user ids and invalid user ids. """
         collection = self.db["tasks"]
 
         true_ids = list()
@@ -136,7 +141,8 @@ class EmployeeRepository:
             "Invalid_ids": false_ids,
         }
 
-    async def get_all_assigned_task(self, curr_user):
+    async def get_all_assigned_task(self, curr_user : dict):
+        """ This function gets all the tasks which are assigned to the user. It will return a list of tasks along with their details in which the user is assigned and is active. """
         collection = self.db["tasks"]
         
         cursor = collection.find({"assigned_ids": ObjectId(curr_user["user_id"])})
@@ -169,7 +175,8 @@ class EmployeeRepository:
 
         return {"data" : l, "task_ids" : task_ids}
 
-    async def get_task_by_id_repo(self, department_id, task_id):
+    async def get_task_by_id_repo(self, department_id : str, task_id : str):
+        """ This function gets the task by id. It will check whether the task is present in the department or not and also checks if the task is active or not. If the task is present and active then it will return the details of the task. If the task is not present or not active then it will raise an exception. """
         collection = self.db["tasks"]
 
         task = await collection.find_one(
@@ -196,7 +203,8 @@ class EmployeeRepository:
 
         return data
 
-    async def check_task_ownership(self, user_id, task_id):
+    async def check_task_ownership(self, user_id : str, task_id : str):
+        """ This function checks whether the user is the creator of the task or not. It will return True if the user is the creator of the task and False if the user is not the creator of the task. """
         collection = self.db["tasks"]
         task = await collection.find_one(
             {"_id": ObjectId(task_id), "created_by": ObjectId(user_id), "is_active": True}
@@ -204,8 +212,9 @@ class EmployeeRepository:
         return task
 
     async def update_task_by_id_repo(
-        self, department_id, task_id, task_detail, user_id
+        self, department_id : str, task_id : str, task_detail : dict, user_id : str
     ):
+        """ This function updates the task by id. It will check whether the task is present in the department or not and also checks if the task is active or not. If the task is present and active then it will update the details of the task. If the task is not present or not active then it will raise an exception. """
         collection = self.db["tasks"]
 
         task = await collection.find_one_and_update(
@@ -241,7 +250,8 @@ class EmployeeRepository:
         }
     
     
-    async def assign_task_to_user_repo(self, task_id, user_id):
+    async def assign_task_to_user_repo(self, task_id : str, user_id : str):
+        """ This function assigns the task to the user. It will check whether the task is present and active or not. If the task is present and active then it will assign the task to the user. If the task is not present or not active then it will raise an exception. """
         collection = self.db['tasks']
 
         task = await collection.update_one(
@@ -253,7 +263,8 @@ class EmployeeRepository:
 
         return {"message" : "Task Updated Successfully"}
     
-    async def delete_task_repo(self, task_id, curr_user):
+    async def delete_task_repo(self, task_id : str, curr_user : dict):
+        """ This function deletes the task. It will check whether the task is present and active or not. If the task is present and active then it will delete the task. If the task is not present or not active then it will raise an exception. It will not delete the task from the database but it will set the is_active field to False in the tasks collection. """
         collection = self.db['tasks']
 
         data = await collection.update_one(
@@ -269,7 +280,8 @@ class EmployeeRepository:
 
         return {"message" : "Task is Deleted Successfully"}
     
-    async def get_department_tasks_repo(self, department_id):
+    async def get_department_tasks_repo(self, department_id : str):
+        """ This function gets all the tasks of the department. It will return a list of tasks along with their details in which the department id is same as the given department id and is active. """
         collection = self.db['tasks']
 
         cursor = collection.find({"department_id": ObjectId(department_id), "is_active" : True})
