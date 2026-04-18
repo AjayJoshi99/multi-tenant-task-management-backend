@@ -2,6 +2,7 @@ from app.repositories.auth_repository import AuthRepository
 from app.exceptions.custome_exception_classes import UserDoesNotExists, UserAlreadyExists, IncorrectPassword
 from app.core.security import verify_password
 from app.utils.function_logging import log_function
+from app.utils.send_mail_celery import send_mail
 
 class AuthServices:
     def __init__(self, db_session):
@@ -15,7 +16,14 @@ class AuthServices:
         if await self.repository.check_user_exixtance(new_user.email):
             raise UserAlreadyExists(message="User already exixts")
 
+        send_mail.delay(new_user.email)
         return await self.repository.register_user_repository(new_user)
+    
+    @log_function
+    async def verify_email_service(self, token : str):
+        # This method verifies the email of user by decoding the token and then it updates the email_verified field of user to True
+
+        return await self.repository.verify_email_repository(token)
     
     @log_function
     async def login_user_service(self, response, user_data : dict) :

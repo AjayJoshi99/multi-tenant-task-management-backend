@@ -40,5 +40,18 @@ def create_refresh_token(payload : dict, expires_delta: int = None):
 
 @log_function
 def decode_refresh_token(token : str):
-    data = jwt.decode(token, settings.REFRESH_SECRET_KEY, settings.ENCRYPTION_ALGO)
+    data = jwt.decode(token, settings.REFRESH_SECRET_KEY, algorithms=[settings.ENCRYPTION_ALGO])
+    return data
+
+
+@log_function
+def create_verification_token(email: str):
+    payload = {"sub": email}
+    encoded_jwt = jwt.encode(payload, settings.ACCESS_SECRET_KEY, settings.ENCRYPTION_ALGO)
+    return encoded_jwt
+
+
+@log_function
+def decode_verification_token(token: str):
+    data = jwt.decode(token, settings.ACCESS_SECRET_KEY, algorithms=[settings.ENCRYPTION_ALGO])
     return data

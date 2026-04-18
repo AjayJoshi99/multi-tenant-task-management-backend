@@ -9,4 +9,4 @@ celery_app = Celery(
     backend=settings.CELERY_BACKEND,
 )
 
-celery_app.autodiscover_tasks(['app.utils'], related_name='send_mail_celery')
+celery_app.autodiscover_tasks(["app.utils.send_mail_celery"])
