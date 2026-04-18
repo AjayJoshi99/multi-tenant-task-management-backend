@@ -93,7 +93,8 @@ async def test_login_repo_success(db):
         "name": "ajay",
         "email": "ajay@test.com",
         "hashed_pass": "hashed_password",
-        "is_manager": False
+        "is_manager": False,
+        "verified": True
     })
 
     response = Response()

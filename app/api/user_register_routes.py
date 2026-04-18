@@ -19,6 +19,11 @@ async def register_user(new_user : UserRegister, db_session : Annotated[AsyncDat
     return await AuthServices(db_session).register_user_service(new_user)
 
 
+@auth_router.get("/verify-email/{token}")
+async def verify_email(token: str, db_session : Annotated[AsyncDatabase , Depends(get_db)]):
+    return await AuthServices(db_session).verify_email_service(token)
+
+
 @auth_router.post("/login", response_model=LoginResponse)
 async def login_user(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db :Annotated[ AsyncDatabase , Depends(get_db)], response : Response):
     return await AuthServices(db).login_user_service(response, form_data) 

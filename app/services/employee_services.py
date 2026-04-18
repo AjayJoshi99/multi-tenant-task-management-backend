@@ -2,6 +2,7 @@ from app.repositories.employee_repository import EmployeeRepository
 from app.exceptions.custome_exception_classes import NotAuthorized, DepartmentDoesNotExists
 from app.utils.send_mail_celery import send_notification_mail
 from app.utils.redis_caching_functions import TaskCaching
+from app.utils.function_logging import log_function
 
 
 class EmployeeServices:
@@ -10,10 +11,12 @@ class EmployeeServices:
         self.repo = EmployeeRepository(self.db)
         self.caching = TaskCaching()
 
+    @log_function
     async def get_all_department_of_user_service(self, curr_user : dict):
         """This service is used to get all the department of which user is part of """
         return await self.repo.get_all_department_of_user_repo(curr_user)
     
+    @log_function
     async def create_new_task_service(self, task_detail : dict, department_id : str, curr_user : dict):
         """ This service is used to create new task in given department, only user who are part of department can create task in it, and if user is manager then he can create task in any department of his organization"""
 
@@ -45,6 +48,8 @@ class EmployeeServices:
 
         return result
     
+
+    @log_function
     async def get_assigned_tasks_service(self, curr_user : dict):
         """ This service is used to get all the task assigned to user, both from department and personal assigned task, if user is manager then he can get all the task of his organization"""
 
@@ -59,6 +64,8 @@ class EmployeeServices:
         
         return result["data"]
     
+
+    @log_function
     async def get_task_by_id_service(self, task_id : str, department_id : str, curr_user : dict):
         """ This service is used to get task details by task id, only user who are part of department can get task details, and if user is manager then he can get task details of any department of his organization"""
 
@@ -83,6 +90,8 @@ class EmployeeServices:
 
         return result
     
+
+    @log_function
     async def update_task_by_id(self, department_id : str, task_details : dict, curr_user : dict):
         """ This service is used to update task details by task id, only user who are part of department can update task details, and if user is manager then he can update task details of any department of his organization"""
 
@@ -103,6 +112,7 @@ class EmployeeServices:
         
         return result
 
+    @log_function
     async def assign_task_service(self, department_id : str, task_id : str, user_id : str, curr_user : dict):
         """ This service is used to assign task to user, only user who are part of department can assign task, and if user is manager then he can assign task of any department of his organization"""
 
@@ -138,6 +148,8 @@ class EmployeeServices:
 
         return result
     
+    
+    @log_function
     async def delete_task_service(self, task_id : str, department_id : str, curr_user : dict):
         """ This service is used to delete task by task id, only user who are part of department can delete task, and if user is manager then he can delete task of any department of his organization"""
         data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
@@ -149,12 +161,14 @@ class EmployeeServices:
 
         return await self.repo.delete_task_repo(task_id, curr_user)
     
+    
+    @log_function
     async def get_department_tasks_service(self, department_id : str, curr_user : dict):
         """ This service is used to get all the task of given department, only user who are part of department can get task details, and if user is manager then he can get task details of any department of his organization"""
         data = await self.repo.check_user_department_repo(department_id, curr_user['user_id'])
         print(data)
         print(curr_user)
-        if not curr_user['is_manager'] and (not data  or not data['role'] == 'admin'):
+        if (not curr_user['is_manager']) and not data :
             raise NotAuthorized("CurrLogged in user is not part of given department")
         
         cache = self.caching.get_task_list_personal(department_id)

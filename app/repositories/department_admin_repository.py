@@ -2,11 +2,13 @@ from bson import ObjectId
 from datetime import datetime
 
 from app.exceptions.custome_exception_classes import UserDoesNotExists
+from app.utils.function_logging import log_function
 
 class DepartmentAdminRepository:
     def __init__(self, db_session):
         self.db = db_session
         
+    @log_function
     async def check_department_existance(self, department_id : str):
         """ This function checks whether the department exists or not and also checks if it is active or not. """
         collection = self.db['departments']
@@ -19,6 +21,7 @@ class DepartmentAdminRepository:
         if not department : return False
         return True
     
+    @log_function
     async def check_department_user_existance(self, department_id : str, user_id : str):
         """ This function checks whether the user is part of the department or not."""
 
@@ -30,7 +33,7 @@ class DepartmentAdminRepository:
     
         return data
 
-    
+    @log_function
     async def add_user_to_department_repo(self, department_id : str, user_ids : list, curr_user : dict):
         """ This function adds the user to the department. If the user is already part of the department and is active then it will be added to the list of already exists users. If the user is already part of the department and is not active then it will be updated to active and added to the list of added users. If the user is not part of the department then it will be added to the department and added to the list of added users. If the user id is wrong then it will be added to the list of wrong id users."""
 
@@ -89,6 +92,7 @@ class DepartmentAdminRepository:
                 "already_exists_users" : already_exixts
                 }
     
+    @log_function
     async def get_all_department_users_repo(self, department_id : str):
         """ This function gets all the users of the department along with their role in the department and their active status. """
 
@@ -133,6 +137,7 @@ class DepartmentAdminRepository:
 
         return {"users" : l}
 
+    @log_function
     async def delete_user_repo(self, department_id : str, user_id : str, curr_user : dict):
         """ This function deletes the user from the department. It will not delete the user from the database but it will set the is_active field to False in the user_department collection. """
 
@@ -150,6 +155,7 @@ class DepartmentAdminRepository:
 
         return {"message" : "User deleted Successfully"}
     
+    @log_function
     async def change_admin_role_repo(self, department_id : str, user_id : str, curr_user : dict):
         """THis function changes the role of the user to admin. It will check whether the user is part of the department or not. If the user is not part of the department then it will raise an exception. If the user is part of the department then it will change the role to admin."""
 
