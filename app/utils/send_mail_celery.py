@@ -3,6 +3,7 @@ from celery import shared_task
 import asyncio
 
 from app.core.config import settings
+from app.utils.function_logging import log_function
 
 
 conf = ConnectionConfig(
@@ -27,6 +28,7 @@ def send_notification_mail(email_to: list, task_data):
     asyncio.run(_send_notification_email(email_to, task_data))
 
 
+@log_function
 async def _send_notification_email(email_to: list, task_data : dict):
 
     print("Sending notification mail")
