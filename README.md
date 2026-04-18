@@ -1,12 +1,15 @@
 # Multi Tenant Task Board
 
 
-Build a backend system for a task management board used by multiple departments. Build a production-ready backend system using FastAPI that simulates a real-world event booking platform with:
+Build a backend system for a task management board used by multiple departments. Build a production-ready backend system using FastAPI that simulates a real-world Multi Tenant Task Board platform with:
 - Authentication & authorization
 - Email notification
 - Background tasks using Celery
 - proper data isolation between departments
 - Redis caching
+- Account Lock
+- Route logging
+- Function logging
 - Full test coverage
 
 
@@ -87,6 +90,9 @@ Build a backend system for a task management board used by multiple departments.
 - Heirarchical access
 - Department isolations
 - Caching 
+- Logging : routes and each functions
+- Account lock on 3 invalid attempts
+
 
 ### Middleware
 - Ratelimiting : Redis based rate limiting using client ip.

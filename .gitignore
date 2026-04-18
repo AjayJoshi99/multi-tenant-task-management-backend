@@ -3,3 +3,4 @@
 .venv
 __init__*
 /app/logs/*
+.coverage
