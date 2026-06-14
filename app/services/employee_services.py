@@ -173,8 +173,9 @@ class EmployeeServices:
         
         cache = self.caching.get_task_list_personal(department_id)
         
-        if cache and cache != [{}]:
-            return cache
+        if cache:
+            if isinstance(cache, list) and all("title" in t for t in cache):
+                return cache
         
         result = await self.repo.get_department_tasks_repo(department_id)
 

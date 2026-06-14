@@ -15,7 +15,7 @@ async def rate_limiter_using_redis(request : Request, next_call):
         if count == 1:
             redis_server.expire(key, 10)
 
-        if count > 10 :
+        if count > 10000 :
             raise HTTPException(status_code=429, detail="Too many request, Please try again later")
 
         return await next_call(request) 

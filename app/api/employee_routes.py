@@ -33,7 +33,7 @@ async def get_currently_assigned_task(curr_user : Annotated[dict, Depends(get_cu
     return await EmployeeServices(db).get_assigned_tasks_service(curr_user)
 
 
-@employee_router.get("get-task/{task_id}", response_model=TaskSchema)
+@employee_router.get("/get-task/{task_id}", response_model=TaskSchema)
 async def get_task_by_id(task_id : str , department_id : str, curr_user : Annotated[dict, Depends(get_current_user)], db : Annotated[AsyncDatabase , Depends(get_db)]):
     return await EmployeeServices(db).get_task_by_id_service(task_id, department_id, curr_user)
 
